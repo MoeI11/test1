@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- rewards.html: Points, tiers and rewards to redeem -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rewards · Akelny Reef</title>
+  <meta name="description" content="Order burgers, pizza, chicken, coffee and more from local kitchens. Delivery or pickup.">
+  <meta name="theme-color" content="#1BB1E7">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <script>try{if(sessionStorage.getItem("akelny_wipe")){sessionStorage.removeItem("akelny_wipe");document.documentElement.classList.add("arriving")}}catch(e){}</script>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/overlays.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/theme-reef.css">
+  <link rel="stylesheet" href="css/transitions.css">
+</head>
+<body data-page="rewards">
+<script src="js/icons.js"></script>
+
+<!-- WebGL layers: underwater background + bubble page transition -->
+<canvas id="sea-gl" aria-hidden="true"></canvas>
+<canvas id="wipe-gl" aria-hidden="true"></canvas>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="logo" aria-label="Akelny Reef home"><span>akelny</span><small>reef</small><i></i></a>
+
+    <button class="addr" data-action="open-address" aria-label="Change delivery address">
+      <svg class="i"><use href="#i-pin"/></svg>
+      <span><small id="addr-caption">Deliver to</small><strong id="addr-label">Choose an address</strong></span>
+      <svg class="i i-sm"><use href="#i-down"/></svg>
+    </button>
+
+    <div class="seg mode-seg" role="radiogroup" aria-label="Order type">
+      <span class="seg-thumb"></span>
+      <button role="radio" data-action="mode" data-mode="Delivery">Delivery</button>
+      <button role="radio" data-action="mode" data-mode="Pickup">Pickup</button>
+    </div>
+
+    <div class="search" data-search>
+      <svg class="i"><use href="#i-search"/></svg>
+      <input type="search" placeholder="Search food or restaurants" autocomplete="off" aria-label="Search">
+      <div class="search-pop hidden"></div>
+    </div>
+
+    <nav class="top-links" aria-label="Main">
+      <a href="deals.html" data-nav="deals"><svg class="i"><use href="#i-tag"/></svg><span>Deals</span></a>
+      <a href="rewards.html" data-nav="rewards"><svg class="i"><use href="#i-gift"/></svg><span>Rewards</span><b id="points-badge">0</b></a>
+      <a href="orders.html" data-nav="orders"><svg class="i"><use href="#i-receipt"/></svg><span>Orders</span></a>
+      <a href="account.html" data-nav="account"><svg class="i"><use href="#i-user"/></svg><span>Account</span></a>
+    </nav>
+
+    <button class="round sound-btn" data-action="toggle-sound" aria-pressed="true" aria-label="Turn sound off"><svg class="i"><use href="#i-sound"/></svg></button>
+
+    <button class="bag-btn" data-action="open-bag" aria-label="Open bag">
+      <svg class="i"><use href="#i-bag"/></svg>
+      <span class="bag-count" id="bag-count">0</span>
+      <strong id="bag-total">$0.00</strong>
+    </button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- filled in by js/pages/rewards.js -->
+  <section class="page active" id="page-rewards"></section>
+</main>
+
+<footer class="footer">
+  <div>
+    <a href="index.html" class="logo small"><span>akelny</span><small>reef</small><i></i></a>
+    <p>Akelny Reef edition · student project demo store. Ratings, delivery times, calories and fees are sample data. No real payments.</p>
+  </div>
+  <nav>
+    <a href="restaurants.html">Restaurants</a>
+    <a href="deals.html">Deals</a>
+    <a href="rewards.html">Rewards</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+</footer>
+
+<!-- Mobile tab bar -->
+<nav class="tabbar" aria-label="Mobile">
+  <a href="index.html" data-nav="home"><svg class="i"><use href="#i-home"/></svg>Home</a>
+  <a href="restaurants.html" data-nav="browse"><svg class="i"><use href="#i-grid"/></svg>Browse</a>
+  <a href="deals.html" data-nav="deals"><svg class="i"><use href="#i-tag"/></svg>Deals</a>
+  <a href="orders.html" data-nav="orders"><svg class="i"><use href="#i-receipt"/></svg>Orders</a>
+  <a href="account.html" data-nav="account"><svg class="i"><use href="#i-user"/></svg>Account</a>
+</nav>
+
+<!-- Overlays -->
+<div class="overlay hidden" id="item-sheet" role="dialog" aria-modal="true" aria-label="Item details">
+  <div class="scrim" data-action="close"></div>
+  <div class="sheet item-sheet" id="item-sheet-body"></div>
+</div>
+<div class="overlay hidden" id="address-sheet" role="dialog" aria-modal="true" aria-label="Delivery address">
+  <div class="scrim" data-action="close"></div>
+  <div class="sheet small-sheet" id="address-sheet-body"></div>
+</div>
+<div class="overlay hidden" id="confirm-sheet" role="alertdialog" aria-modal="true">
+  <div class="scrim" data-action="confirm-no"></div>
+  <div class="sheet confirm" id="confirm-body"></div>
+</div>
+<div class="overlay drawer-wrap hidden" id="bag-drawer" role="dialog" aria-modal="true" aria-label="Your bag">
+  <div class="scrim" data-action="close"></div>
+  <aside class="drawer" id="bag-body"></aside>
+</div>
+<a class="float-bag hidden" id="float-bag" href="checkout.html"></a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/core.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/config.js" defer></script>
+<script src="js/state.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/food3d.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/pages/home.js" defer></script>
+<script src="js/pages/browse.js" defer></script>
+<script src="js/pages/restaurant.js" defer></script>
+<script src="js/pages/deals.js" defer></script>
+<script src="js/pages/rewards.js" defer></script>
+<script src="js/pages/checkout.js" defer></script>
+<script src="js/pages/track.js" defer></script>
+<script src="js/pages/orders.js" defer></script>
+<script src="js/pages/account.js" defer></script>
+<script src="js/pages/admin.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
